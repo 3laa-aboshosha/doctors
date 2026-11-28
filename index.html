@@ -30,14 +30,15 @@
     screen, and it is up to the app to keep its own content out of the way,
     which is what `SafeArea` is for.
   -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="دليل الأطباء">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0E8F83">
+  <meta name="theme-color" content="#F2F6F5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1514" media="(prefers-color-scheme: dark)">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
   <!-- Favicon -->
@@ -45,7 +46,8 @@
 
   <title>دليل الأطباء</title>
   <link rel="manifest" href="manifest.json">
-  <style>html,body{background:#0F1514;margin:0}</style>
+  <style>html,body{background:#0F1514;margin:0}@media (prefers-color-scheme: light){html,body{background:#F2F6F5}}</style>
+  <script>window.__tc=function(d){var c=d?"#0F1514":"#F2F6F5";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.remove()});var m=document.createElement("meta");m.name="theme-color";m.content=c;document.head.appendChild(m);document.documentElement.style.background=c;document.body&&(document.body.style.background=c)}</script>
 </head>
 <body>
   <!--
