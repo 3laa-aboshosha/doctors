@@ -1,0 +1,33 @@
+name: assemble directory
+
+on:
+  push:
+    paths:
+      - tools/_tmp/ready.txt
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble, verify, validate, commit
+        run: |
+          set -euo pipefail
+          cat tools/_tmp/part1.b64 tools/_tmp/part2.b64 tools/_tmp/part3.b64 tools/_tmp/part4.b64 | base64 -d > assets/assets/directory.json
+          wc -c assets/assets/directory.json
+          (echo "$(cat tools/_tmp/ready.txt)  assets/assets/directory.json") | sha256sum -c -
+          python3 tools/validate_directory.py assets/assets/directory.json
+          git config user.name "dir-import"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/assets/directory.json
+          git commit -m "بيانات دليل الأطباء: ١٢٦٤ مدخل، الإصدار ٥"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Remove the temporary upload files
+        run: |
+          set -euo pipefail
+          git rm -q tools/_tmp/part1.b64 tools/_tmp/part2.b64 tools/_tmp/part3.b64 tools/_tmp/part4.b64 tools/_tmp/ready.txt .github/workflows/assemble-directory.yml
+          git commit -m "تنضيف ملفات الرفع المؤقتة [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
