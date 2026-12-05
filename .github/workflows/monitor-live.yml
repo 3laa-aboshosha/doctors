@@ -1,0 +1,12 @@
+name: Monitor live directory.json
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  check-live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and validate the live file (a failure emails the repo owner)
+        run: python3 tools/validate_directory.py https://3laa-aboshosha.github.io/doctors/assets/assets/directory.json
