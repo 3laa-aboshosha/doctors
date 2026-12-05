@@ -1,0 +1,16 @@
+name: Validate directory.json
+on:
+  push:
+    paths: ['assets/assets/directory.json', 'tools/validate_directory.py']
+  pull_request:
+    paths: ['assets/assets/directory.json', 'tools/validate_directory.py']
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate shape and entries
+        run: python3 tools/validate_directory.py assets/assets/directory.json
+      - name: Version must be higher than the live file
+        run: python3 tools/validate_directory.py assets/assets/directory.json --previous https://3laa-aboshosha.github.io/doctors/assets/assets/directory.json
+        if: github.event_name == 'pull_request'
