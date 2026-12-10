@@ -1,0 +1,47 @@
+name: apply-dir-v10
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apply-dir-v10
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Find and verify the uploaded file
+        run: |
+          set -euo pipefail
+          src=""
+          for f in assets/assets/*directory*.json; do
+            test -f "$f" || continue
+            if [ "$(sha256sum "$f" | cut -d' ' -f1)" = 3943888bba71ac54b398b449a4ecf6b28383d8c98eb44c8edf50b29b03e64bfd ]; then src="$f"; fi
+          done
+          test -n "$src"
+          echo "src: $src"
+          test "$(stat -c%s "$src")" = 3018387
+          python3 -c "import json;d=json.load(open('$src'));assert d['version']==10 and d['updated']=='2026-12-10' and len(d['entries'])==3788, (d['version'],d['updated'],len(d['entries']));assert not any(e.get('id')==4522 for e in d['entries']);e=[x for x in d['entries'] if x.get('id')==1142];assert len(e)==1;ph=[p for c in e[0]['clinics'] for p in c['phones']];assert len(ph)==1 and ph[0]['number']=='01002798359', ph;print('ok',d['version'],len(d['entries']),ph[0]['number'])"
+          python3 tools/validate_directory.py "$src" --previous https://3laa-aboshosha.github.io/doctors/assets/assets/directory.json
+          echo "SRC=$src" >> "$GITHUB_ENV"
+      - name: Rollback branch, then publish
+        run: |
+          set -euo pipefail
+          git config user.name "dir-v10-publish"
+          git config user.email "actions@users.noreply.github.com"
+          rb="rollback-pre-dir-v10-$(git rev-parse --short HEAD)"
+          git branch "$rb" HEAD
+          git push origin "$rb"
+          echo "rollback branch: $rb"
+          cp -f "$SRC" assets/assets/directory.json
+          git rm -q -f --ignore-unmatch "$SRC"
+      - name: Commit and clean up
+        run: |
+          set -euo pipefail
+          git rm -q -f --ignore-unmatch .github/workflows/apply-dir-v10.yml
+          git add -A
+          git commit -m "دليل الأطباء: نسخة البيانات 10 (٣٬٧٨٨ سجل) بعد حذف السجل المكرر"
+          git push origin HEAD:main
